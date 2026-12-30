@@ -63,16 +63,27 @@ dt{font-size:.95rem;opacity:.8}dd{margin:0 0 10px;font-size:1.25rem;font-weight:
 <main id="reach" class="step" hidden>
   <h2>How can I reach you? 💘</h2>
   <input id="contact" aria-label="Your contact" placeholder="Phone, Instagram, etc." maxlength="100">
-  <button class="go" id="send">Continue 💞</button>
+  <button class="go" id="send">Send 💞</button>
+  <p>Your answers will be sent to me by email 💌</p>
 </main>
 <main id="done" class="step" hidden>
   <h2>Perfect 💝</h2>
   <dl><dt>When</dt><dd>Monday, 4 January 2027</dd><dt>Date</dt><dd id="rdate"></dd><dt>Place</dt><dd id="rplace"></dd><dt>Contact</dt><dd id="rcontact"></dd></dl>
   <p class="lead">I’ll reach out to you soon 😘</p>
+  <p id="status" aria-live="polite"></p>
   <button class="go" id="copy">Copy answers to send me 💌</button>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+async function sendEmail(){
+  $("status").textContent="Sending… 💌";
+  try{
+    const r=await fetch("https://formsubmit.co/ajax/zaedane7890@gmail.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Date answer 💖",When:"Monday, 4 January 2027",Date:ans.date,Place:ans.place,Contact:ans.contact})});
+    const d=await r.json();
+    if(String(d.success)!=="true")throw 0;
+    $("status").textContent="Sent! 💕";
+  }catch(e){$("status").textContent="Couldn’t send it. Please copy your answers and send them to me 🥺"}
+}
 const lines=["Oops, too slow! 🙈","Nice try, cutie 😝","That button is shy 🫣","Yes is right there… 👉👈","My heart can’t take a no 🥺","Just say yes, I’ll bring dessert 🍰"];
 let n=0,ans={};
 function run(e){
@@ -111,7 +122,7 @@ function finish(){
   if(!c){$("contact").placeholder="Don’t leave me hanging 🥺";$("contact").focus();return}
   ans.contact=c;
   $("rdate").textContent=ans.date;$("rplace").textContent=ans.place;$("rcontact").textContent=c;
-  show("done");hearts();
+  show("done");hearts();sendEmail();
 }
 $("send").onclick=finish;
 $("contact").onkeydown=e=>{if(e.key==="Enter")finish()};
