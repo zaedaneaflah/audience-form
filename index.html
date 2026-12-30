@@ -64,7 +64,7 @@ dt{font-size:.95rem;opacity:.8}dd{margin:0 0 10px;font-size:1.25rem;font-weight:
   <h2>How can I reach you? 💘</h2>
   <input id="contact" aria-label="Your contact" placeholder="Phone, Instagram, etc." maxlength="100">
   <button class="go" id="send">Send 💞</button>
-  <p>Your answers will be sent to me by email 💌</p>
+  <p>Your answers will be saved and sent to me 💌</p>
 </main>
 <main id="done" class="step" hidden>
   <h2>Perfect 💝</h2>
@@ -75,14 +75,20 @@ dt{font-size:.95rem;opacity:.8}dd{margin:0 0 10px;font-size:1.25rem;font-weight:
 </main>
 <script>
 const $=id=>document.getElementById(id);
-async function sendEmail(){
+// Tempel URL Web App Google Apps Script di sini (berakhiran /exec)
+const SHEET_URL="https://script.google.com/macros/s/AKfycbz_i-zg5WpLnZRWM1mo6AhxmH0plABSsMNfcavKels1Bz7eEzH-Z6SHHxTYFXsH3c3c9w/exec";
+async function post(url,body,type){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":type,Accept:"application/json"},body:JSON.stringify(body)});
+  return r.json();
+}
+async function sendAnswers(){
   $("status").textContent="Sending… 💌";
-  try{
-    const r=await fetch("https://formsubmit.co/ajax/zaedane7890@gmail.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Date answer 💖",When:"Monday, 4 January 2027",Date:ans.date,Place:ans.place,Contact:ans.contact})});
-    const d=await r.json();
-    if(String(d.success)!=="true")throw 0;
-    $("status").textContent="Sent! 💕";
-  }catch(e){$("status").textContent="Couldn’t send it. Please copy your answers and send them to me 🥺"}
+  const data={When:"Monday, 4 January 2027",Date:ans.date,Place:ans.place,Contact:ans.contact};
+  const jobs=[post("https://formsubmit.co/ajax/zaedane7890@gmail.com",{_subject:"Date answer 💖",...data},"application/json").then(d=>{if(String(d.success)!=="true")throw 0})];
+  // text/plain supaya browser tidak memblokir kiriman ke Apps Script
+  if(SHEET_URL)jobs.push(post(SHEET_URL,data,"text/plain;charset=utf-8").then(d=>{if(!d.ok)throw 0}));
+  const res=await Promise.allSettled(jobs);
+  $("status").textContent=res.some(x=>x.status==="fulfilled")?"Sent! 💕":"Couldn’t send it. Please copy your answers and send them to me 🥺";
 }
 const lines=["Oops, too slow! 🙈","Nice try, cutie 😝","That button is shy 🫣","Yes is right there… 👉👈","My heart can’t take a no 🥺","Just say yes, I’ll bring dessert 🍰"];
 let n=0,ans={};
@@ -122,7 +128,7 @@ function finish(){
   if(!c){$("contact").placeholder="Don’t leave me hanging 🥺";$("contact").focus();return}
   ans.contact=c;
   $("rdate").textContent=ans.date;$("rplace").textContent=ans.place;$("rcontact").textContent=c;
-  show("done");hearts();sendEmail();
+  show("done");hearts();sendAnswers();
 }
 $("send").onclick=finish;
 $("contact").onkeydown=e=>{if(e.key==="Enter")finish()};
