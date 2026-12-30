@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Will you go out with me?</title>
+<meta name="claude:search" content="A playful interactive date invitation asking someone to go out, with big yes and no buttons on a warm gradient. The no button runs away; saying yes leads through date type, place and contact steps, then a recap.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--a:#ffe3b8;--b:#ffb4a2;--c:#f7a8c4;--ink:#4a1634;--yes:#c2185b;--on:#fff;--card:#fff8f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--a:#3d1f3f;--b:#5a2440;--c:#2b1538;--ink:#ffe6d6;--yes:#ff7aa8;--on:#2b0b1d;--card:#4a2045}}
+:root[data-theme="dark"]{color-scheme:dark;--a:#3d1f3f;--b:#5a2440;--c:#2b1538;--ink:#ffe6d6;--yes:#ff7aa8;--on:#2b0b1d;--card:#4a2045}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,var(--a),var(--b) 50%,var(--c));color:var(--ink);font-family:Fredoka,"Trebuchet MS",sans-serif;text-align:center}
+main{padding:24px;max-width:640px;position:relative;z-index:1}
+.lead{font-size:clamp(1.1rem,4vw,1.5rem);margin:0 0 12px}
+h1{font-size:clamp(2.6rem,11vw,5rem);line-height:1.02;margin:0 0 36px;font-weight:600}
+.row{display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font:600 1.5rem Fredoka,"Trebuchet MS",sans-serif;padding:18px 44px;border-radius:999px;border:3px solid var(--yes);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.8,.5,1),box-shadow .25s}
+button:hover{transform:translateY(-4px) rotate(-2deg);box-shadow:0 12px 24px #7a103f40}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+#yes{background:var(--yes);color:var(--on)}
+#yes:hover{transform:scale(calc(var(--s,1) + .08)) rotate(-2deg)}
+#yes{transform:scale(var(--s,1))}
+#no{background:var(--card);color:var(--ink)}
+#msg{min-height:1.5em;margin-top:28px;font-size:1.15rem}
+.big{font-size:5rem;animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{from{transform:scale(0)}}
+.heart{position:fixed;bottom:-40px;color:var(--yes);animation:up linear forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh) rotate(40deg);opacity:0}}
+[hidden]{display:none!important}
+#no.run{position:fixed;z-index:5;margin:0;transition:left .2s,top .2s}
+main{box-sizing:border-box;width:100%;max-height:100%;overflow:auto}
+.step h2{font-size:clamp(2rem,8vw,3rem);margin:0 0 24px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.opts button{font-size:1.1rem;padding:16px 10px;border-radius:22px;background:var(--card);color:var(--ink)}
+input{box-sizing:border-box;width:100%;font:1.1rem Fredoka,sans-serif;padding:16px 22px;border-radius:999px;border:3px solid var(--yes);background:var(--card);color:var(--ink);margin-bottom:16px}
+.go{background:var(--yes);color:var(--on);font-size:1.2rem}
+dl{background:var(--card);border-radius:24px;padding:20px;margin:0 0 16px}
+dt{font-size:.95rem;opacity:.8}dd{margin:0 0 10px;font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+.heart{z-index:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.heart{display:none}}
+</style>
+</head>
+<body>
+<main id="ask">
+  <p class="lead">Forget love letters, we make websites now.</p>
+  <h1>Will you go out with me?</h1>
+  <p class="lead" style="margin:-20px 0 32px">I’d love to take you on a date on Monday, 4 January 2027 💐</p>
+  <div class="row"><button id="yes">Yes</button><button id="no">No</button></div>
+  <p id="msg" aria-live="polite"></p>
+</main>
+<main id="win" class="step" hidden>
+  <div class="big" aria-hidden="true">🥰</div>
+  <h2>What kind of date? 💕</h2>
+  <div class="opts" data-k="date"><button>☕ Coffee date</button><button>🍝 Dinner date</button><button>🎬 Movie date</button><button>🖼️ Museum / gallery</button><button>🌿 Nature walk</button><button>🎮 Gaming session</button></div>
+</main>
+<main id="where" class="step" hidden>
+  <h2>Where should we go? 💌</h2>
+  <div class="opts" data-k="place"><button>💖 Your favorite spot</button><button>🌷 My favorite spot</button><button>🎁 Surprise me</button><button>🤝 We’ll decide together</button></div>
+</main>
+<main id="reach" class="step" hidden>
+  <h2>How can I reach you? 💘</h2>
+  <input id="contact" aria-label="Your contact" placeholder="Phone, Instagram, etc." maxlength="100">
+  <button class="go" id="send">Continue 💞</button>
+</main>
+<main id="done" class="step" hidden>
+  <h2>Perfect 💝</h2>
+  <dl><dt>When</dt><dd>Monday, 4 January 2027</dd><dt>Date</dt><dd id="rdate"></dd><dt>Place</dt><dd id="rplace"></dd><dt>Contact</dt><dd id="rcontact"></dd></dl>
+  <p class="lead">I’ll reach out to you soon 😘</p>
+  <button class="go" id="copy">Copy answers to send me 💌</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const lines=["Oops, too slow! 🙈","Nice try, cutie 😝","That button is shy 🫣","Yes is right there… 👉👈","My heart can’t take a no 🥺","Just say yes, I’ll bring dessert 🍰"];
+let n=0,ans={};
+function run(e){
+  e.preventDefault();
+  const b=$("no"),y=$("yes").getBoundingClientRect();
+  if(!b.classList.contains("run")){document.body.appendChild(b);b.classList.add("run")}
+  let x,t,i=0;
+  do{x=12+Math.random()*Math.max(0,innerWidth-b.offsetWidth-24);t=40+Math.random()*Math.max(0,innerHeight-b.offsetHeight-80);i++}
+  while(i<30&&x<y.right+20&&x+b.offsetWidth>y.left-20&&t<y.bottom+20&&t+b.offsetHeight>y.top-20);
+  b.style.left=x+"px";b.style.top=t+"px";
+  $("msg").textContent=lines[n++%lines.length];
+}
+["pointerenter","pointerdown","click"].forEach(v=>$("no").addEventListener(v,run));
+function show(id){
+  document.querySelectorAll("main").forEach(m=>m.hidden=m.id!==id);
+}
+function hearts(){
+  for(let i=0;i<30;i++){
+    const h=document.createElement("span");
+    h.className="heart";h.textContent=["💖","💕","💗","🌹"][i%4];
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=16+Math.random()*24+"px";
+    h.style.animationDuration=3+Math.random()*3+"s";
+    h.style.animationDelay=Math.random()*1.5+"s";
+    h.onanimationend=()=>h.remove();
+    document.body.appendChild(h);
+  }
+}
+$("yes").onclick=()=>{$("no").remove();show("win");hearts()};
+document.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+  const k=b.parentNode.dataset.k;ans[k]=b.textContent;
+  show(k==="date"?"where":"reach");
+});
+function finish(){
+  const c=$("contact").value.trim();
+  if(!c){$("contact").placeholder="Don’t leave me hanging 🥺";$("contact").focus();return}
+  ans.contact=c;
+  $("rdate").textContent=ans.date;$("rplace").textContent=ans.place;$("rcontact").textContent=c;
+  show("done");hearts();
+}
+$("send").onclick=finish;
+$("contact").onkeydown=e=>{if(e.key==="Enter")finish()};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(`It's a date! 💖
+When: Monday, 4 January 2027
+Date: ${ans.date}
+Place: ${ans.place}
+Contact: ${ans.contact}`);$("copy").textContent="Copied! Now paste it to me 💕"}
+  catch(e){$("copy").textContent="Screenshot this and send it to me 📸"}
+};
+</script>
+</body>
+</html>
